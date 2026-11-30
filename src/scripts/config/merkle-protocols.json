@@ -254,6 +254,13 @@
         "token": "0xdd629e5241cbc5919847783e6c96b2de4754e438",
         "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
     },
+    "pro_usd_neutr": {
+        "requiresIds": false,
+        "idType": "none",
+        "chainIds": [1],
+        "token": "0x83f3ae1981cfc707a92f6be9f165313abf773841",
+        "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+    },
     "prime": {
         "requiresIds": false,
         "idType": "none",

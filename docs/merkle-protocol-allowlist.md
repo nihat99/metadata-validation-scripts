@@ -1,6 +1,6 @@
 # Merkle portfolio allowlist
 
-[`merkle-protocols.json`](../src/scripts/config/merkle-protocols.json) contains 47 metadata names: seven integrations requiring target IDs, 3F and Merkl, the `tokens` entry, and 37 named RWA products. The wire object requires `chains: [{chainId, protocols}]`, with a nonempty chain array, positive safe-integer chain IDs and a required protocols array per scope. Empty protocols arrays are permitted; duplicate chain IDs, extra scope fields and the old top-level protocols shape are rejected. Each protocol entry has `{protocol, ids}`; Euler additionally requires `subaccounts`. Protocol names cannot be repeated within one chain; separate chains may repeat names and IDs. `requiresIds` requires either a nonempty array or an empty array; `idType` is `address` (20 bytes), `bytes32` (32 bytes), `name` (exact lowercase name), or `none`.
+[`merkle-protocols.json`](../src/scripts/config/merkle-protocols.json) contains 46 metadata names: seven integrations requiring target IDs, Iris, 3F and Merkl, the `tokens` entry, and 35 named RWA products. The wire object requires `chains: [{chainId, protocols}]`, with a nonempty chain array, positive safe-integer chain IDs and a required protocols array per scope. Empty protocols arrays are permitted; duplicate chain IDs, extra scope fields and the old top-level protocols shape are rejected. Each protocol entry has `{protocol, ids}`; Euler additionally requires `subaccounts`. Protocol names cannot be repeated within one chain; separate chains may repeat names and IDs. `requiresIds` requires either a nonempty array or an empty array; `idType` is `address` (20 bytes), `bytes32` (32 bytes), `name` (exact lowercase name), or `none`.
 
 The catalogue baseline for this inventory is the Merkle adapter NAV runtime at [`de7853f4`](https://github.com/symbioticfi/merkle-adapter-nav/commit/de7853f4), reviewed on 9 November 2026. The inventory excludes the mMEV and Abraxas routes removed from that revision. Unsupported Midas products are excluded alongside their obsolete redemption endpoints. The ordinary wallet-token inventory also retains the separately reviewed uniBTC/USDS admission. Sources:
 
@@ -166,6 +166,11 @@ mFARM, mevBTC, mEVUSD, mHyperETH, mMEV and Abraxas are unsupported and rejected.
 Declare `{"protocol":"merkl","ids":[]}` to select reward accounting. Omission skips the reward API and on-chain discovery. The reader verifies proofs against the pinned distributor root and subtracts claimed amounts. It admits selected wallet tokens and RWA products; unsupported pricing, including MORPHO/EUL/rEUL, is skipped. `liquid_lane_connector`, `liquid_lane_redeem` and `cow_swap` remain excluded metadata names.
 
 Generic ERC-4626 wallet discovery, Morpho Midnight, Morpho Vault V1 and Derive V3 are absent from the selected runtime. Named protocol readers retain their shared ERC-4626 accounting helpers; those helpers do not admit standalone vaults. HINC is the only admitted Securitize product. Declare `{"protocol":"hinc","ids":[]}` alongside USDC in `tokens.ids` on mainnet. Activation also requires the matching HINC NAV runtime and collector from [NAV PR #71](https://github.com/symbioticfi/merkle-adapter-nav/pull/71). The 14 deferred RWA tokens in the pinned NAV documentation are also outside the active reader and have no metadata entries here.
+
+Declare `{"protocol":"pro_usd_neutr","ids":[]}` alongside USDC in `tokens.ids`
+for the Ethereum Mellow proUSDneutr share and redemption ledgers. Activate the
+entry after the [proUSDneutr NAV collector](https://github.com/symbioticfi/merkle-adapter-nav/pull/112)
+has been deployed and configured for the selected adapter.
 
 ## Corrections from the previous inventory
 
