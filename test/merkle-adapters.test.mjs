@@ -356,6 +356,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
         [
             ...targetProtocols,
             "three_f",
+            "three_f_base",
             "merkl",
             "iris",
             ...Object.values(namedProducts).flat(),
@@ -365,7 +366,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
         Object.keys(allowlist)
             .filter((protocol) => allowlist[protocol].requiresIds)
             .sort(),
-        targetProtocols,
+        [...targetProtocols, "three_f_base"].sort(),
     );
     for (const [protocol, rule] of Object.entries(allowlist)) {
         assert.match(protocol, /^[a-z0-9]+(?:_[a-z0-9]+)*$/);
@@ -1001,6 +1002,38 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
         );
         const result = await f.run();
         assert.equal(result.code, code, result.output);
+    }
+});
+
+test("Base 3F selects one Base manager in the Ethereum adapter scope", async (t) => {
+    const f = await fixture(t);
+    for (const [name, chainId, ids, wallet, code] of [
+        ["manager with Ethereum USDC", 1, [vault], [usdc], 0],
+        ["missing manager", 1, [], [usdc], 1],
+        ["two managers", 1, [vault, adapter], [usdc], 1],
+        ["zero manager", 1, ["0x" + "0".repeat(40)], [usdc], 1],
+        ["missing USDC", 1, [vault], [], 1],
+        ["wrong chain scope", 8453, [vault], [], 1],
+    ]) {
+        const entry = { protocol: "three_f_base", ids };
+        const chains =
+            chainId === 1
+                ? [
+                      {
+                          chainId,
+                          protocols: [
+                              entry,
+                              ...(wallet.length ? [{ protocol: "tokens", ids: wallet }] : []),
+                          ],
+                      },
+                  ]
+                : [
+                      { chainId: 1, protocols: [] },
+                      { chainId, protocols: [entry] },
+                  ];
+        await f.write(metadataPath, JSON.stringify({ chains }));
+        const result = await f.run();
+        assert.equal(result.code, code, `${name}: ${result.output}`);
     }
 });
 
