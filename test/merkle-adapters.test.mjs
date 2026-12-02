@@ -366,7 +366,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
         Object.keys(allowlist)
             .filter((protocol) => allowlist[protocol].requiresIds)
             .sort(),
-        [...targetProtocols, "three_f_base"].sort(),
+        [...targetProtocols].sort(),
     );
     for (const [protocol, rule] of Object.entries(allowlist)) {
         assert.match(protocol, /^[a-z0-9]+(?:_[a-z0-9]+)*$/);
@@ -404,7 +404,10 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
 });
 
 test("tokens accepts exactly the twenty-six NAV wallet token addresses", async (t) => {
-    assert.deepEqual(Object.keys(tokenAllowlist), ["1"]);
+    assert.deepEqual(Object.keys(tokenAllowlist), ["1", "11155111"]);
+    assert.deepEqual(tokenAllowlist["11155111"], {
+        usdc: "0x809e6c18bc13cc7c9f7b8000d74243baacce84d7",
+    });
     assert.deepEqual(Object.keys(tokenAllowlist["1"]).sort(), [
         "aave",
         "ausd",
@@ -1005,15 +1008,13 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
     }
 });
 
-test("Base 3F selects one Base manager in the Ethereum adapter scope", async (t) => {
+test("Base 3F opts in without a manager identifier in the Ethereum adapter scope", async (t) => {
     const f = await fixture(t);
     for (const [name, chainId, ids, wallet, code] of [
-        ["manager with Ethereum USDC", 1, [vault], [usdc], 0],
-        ["missing manager", 1, [], [usdc], 1],
-        ["two managers", 1, [vault, adapter], [usdc], 1],
-        ["zero manager", 1, ["0x" + "0".repeat(40)], [usdc], 1],
-        ["missing USDC", 1, [vault], [], 1],
-        ["wrong chain scope", 8453, [vault], [], 1],
+        ["opt-in with Ethereum USDC", 1, [], [usdc], 0],
+        ["explicit manager", 1, [vault], [usdc], 1],
+        ["missing USDC", 1, [], [], 1],
+        ["wrong chain scope", 8453, [], [], 1],
     ]) {
         const entry = { protocol: "three_f_base", ids };
         const chains =
@@ -1034,6 +1035,31 @@ test("Base 3F selects one Base manager in the Ethereum adapter scope", async (t)
         await f.write(metadataPath, JSON.stringify({ chains }));
         const result = await f.run();
         assert.equal(result.code, code, `${name}: ${result.output}`);
+    }
+});
+
+test("Base 3F Sepolia requires the Sepolia 3F settlement token", async (t) => {
+    const f = await fixture(t);
+    for (const [token, code] of [
+        ["0x809e6c18bc13cc7c9f7b8000d74243baacce84d7", 0],
+        [usdc, 1],
+    ]) {
+        await f.write(
+            metadataPath,
+            JSON.stringify({
+                chains: [
+                    {
+                        chainId: 11155111,
+                        protocols: [
+                            { protocol: "three_f_base", ids: [] },
+                            { protocol: "tokens", ids: [token] },
+                        ],
+                    },
+                ],
+            }),
+        );
+        const result = await f.run([metadataPath], { "INPUT_CHAIN-ID": "11155111" });
+        assert.equal(result.code, code, result.output);
     }
 });
 

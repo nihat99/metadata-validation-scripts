@@ -31,7 +31,6 @@ export default function getMerkleAdapterSchema() {
                     ? {
                           type: "array",
                           minItems: 1,
-                          ...("maxIds" in rule ? { maxItems: rule.maxIds } : {}),
                           ...(protocol === "euler" ? { maxItems: 48 } : {}),
                           ...("allowedIds" in rule ? { maxItems: rule.allowedIds.length } : {}),
                           ...(["morpho_blue", "morpho_vaultv2", "lagoon"].includes(protocol)
@@ -52,8 +51,7 @@ export default function getMerkleAdapterSchema() {
                                                 ? "^0x(?!0{64}$)[a-fA-F0-9]{64}$"
                                                 : protocol === "euler" ||
                                                     protocol === "morpho_vaultv2" ||
-                                                    protocol === "lagoon" ||
-                                                    protocol === "three_f_base"
+                                                    protocol === "lagoon"
                                                   ? "^0x(?!0{40}$)[a-fA-F0-9]{40}$"
                                                   : "^0x[a-fA-F0-9]{40}$",
                                     },
