@@ -68,11 +68,8 @@
     "three_f_base": {
         "requiresIds": false,
         "idType": "none",
-        "chainIds": [1, 11155111],
-        "requiresByChain": {
-            "1": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"],
-            "11155111": ["0x809e6c18bc13cc7c9f7b8000d74243baacce84d7"]
-        }
+        "chainIds": [1],
+        "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
     },
     "merkl": {
         "requiresIds": false,

@@ -7,15 +7,8 @@ type TargetEntry = { protocol: string; ids: string[] };
 // idIndex -1 reports the protocol entry itself.
 type TargetError = { index: number; idIndex: number; message: string };
 
-const rules: Record<
-    string,
-    {
-        requiresIds: boolean;
-        token?: string;
-        requires?: string[];
-        requiresByChain?: Record<number, string[]>;
-    }
-> = protocols;
+const rules: Record<string, { requiresIds: boolean; token?: string; requires?: string[] }> =
+    protocols;
 const conversions: Record<string, string> = protocols.tokens.conversions;
 
 const eulerFactory = "0x29a56a1b8214D9Cf7c5561811750D5cBDb45CC8e" as Address;
@@ -90,33 +83,25 @@ export async function validateMerkleTargets(entries: TargetEntry[]): Promise<Tar
         )
         .filter(({ protocol }) => ["morpho_blue", ...vaultProtocols].includes(protocol));
 
-    const chainId = getChain().id;
-    // Product payouts and token conversions are fixed by configuration.
-    const fixed = entries.flatMap(({ protocol, ids }, index) => {
-        const rule = rules[protocol];
-        const required = rule?.requiresByChain?.[chainId] ?? (chainId === 1 ? rule?.requires : []);
-
-        return [
-            { index, idIndex: -1, message: unlisted(required ?? []) },
-            ...(protocol === "tokens" && chainId === 1
-                ? ids.map((id, idIndex) => ({
-                      index,
-                      idIndex,
-                      message: unlisted([conversions[id.toLowerCase()] ?? zeroAddress]),
-                  }))
-                : []),
-        ];
-    });
-    if (chainId !== 1) {
-        return [
-            ...fixed.filter(({ message }) => message !== ""),
-            ...selected.map(({ index, idIndex }) => ({
-                index,
-                idIndex,
-                message: "cannot verify this protocol target outside Ethereum mainnet",
-            })),
-        ];
+    if (getChain().id !== 1) {
+        return selected.map(({ index, idIndex }) => ({
+            index,
+            idIndex,
+            message: "cannot verify this protocol target outside Ethereum mainnet",
+        }));
     }
+
+    // Product payouts and token conversions are fixed by configuration.
+    const fixed = entries.flatMap(({ protocol, ids }, index) => [
+        { index, idIndex: -1, message: unlisted(rules[protocol]?.requires ?? []) },
+        ...(protocol === "tokens"
+            ? ids.map((id, idIndex) => ({
+                  index,
+                  idIndex,
+                  message: unlisted([conversions[id.toLowerCase()] ?? zeroAddress]),
+              }))
+            : []),
+    ]);
 
     const eulerVaults = selected.some(({ protocol }) => protocol === "euler")
         ? await activeEulerVaults().catch(() => null)

@@ -404,10 +404,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
 });
 
 test("tokens accepts exactly the twenty-six NAV wallet token addresses", async (t) => {
-    assert.deepEqual(Object.keys(tokenAllowlist), ["1", "11155111"]);
-    assert.deepEqual(tokenAllowlist["11155111"], {
-        usdc: "0x809e6c18bc13cc7c9f7b8000d74243baacce84d7",
-    });
+    assert.deepEqual(Object.keys(tokenAllowlist), ["1"]);
     assert.deepEqual(Object.keys(tokenAllowlist["1"]).sort(), [
         "aave",
         "ausd",
@@ -1014,7 +1011,8 @@ test("Base 3F opts in without a manager identifier in the Ethereum adapter scope
         ["opt-in with Ethereum USDC", 1, [], [usdc], 0],
         ["explicit manager", 1, [vault], [usdc], 1],
         ["missing USDC", 1, [], [], 1],
-        ["wrong chain scope", 8453, [], [], 1],
+        ["Base chain scope", 8453, [], [], 1],
+        ["Sepolia chain scope", 11155111, [], [], 1],
     ]) {
         const entry = { protocol: "three_f_base", ids };
         const chains =
@@ -1035,31 +1033,6 @@ test("Base 3F opts in without a manager identifier in the Ethereum adapter scope
         await f.write(metadataPath, JSON.stringify({ chains }));
         const result = await f.run();
         assert.equal(result.code, code, `${name}: ${result.output}`);
-    }
-});
-
-test("Base 3F Sepolia requires the Sepolia 3F settlement token", async (t) => {
-    const f = await fixture(t);
-    for (const [token, code] of [
-        ["0x809e6c18bc13cc7c9f7b8000d74243baacce84d7", 0],
-        [usdc, 1],
-    ]) {
-        await f.write(
-            metadataPath,
-            JSON.stringify({
-                chains: [
-                    {
-                        chainId: 11155111,
-                        protocols: [
-                            { protocol: "three_f_base", ids: [] },
-                            { protocol: "tokens", ids: [token] },
-                        ],
-                    },
-                ],
-            }),
-        );
-        const result = await f.run([metadataPath], { "INPUT_CHAIN-ID": "11155111" });
-        assert.equal(result.code, code, result.output);
     }
 });
 

@@ -26,8 +26,5 @@
         "weeth": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
         "weth": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
         "wsteth": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
-    },
-    "11155111": {
-        "usdc": "0x809e6c18bc13cc7c9f7b8000d74243baacce84d7"
     }
 }
