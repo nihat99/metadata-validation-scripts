@@ -76,7 +76,7 @@ const namedProducts = {
     openeden: ["hybond", "tbill"],
     noon: ["susn", "usn"],
     securitize: ["hinc"],
-    mellow: ["pro_usd_neutr"],
+    mellow: ["pro_eth"],
 };
 
 const execute = (args, options) =>
@@ -1005,16 +1005,16 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
     }
 });
 
-test("proUSDneutr metadata requires Ethereum, an empty selection and USDC", async (t) => {
+test("ProETH metadata requires Ethereum, an empty selection and wstETH", async (t) => {
     const f = await fixture(t);
-    for (const [chainId, ids, includeUsdc, expected] of [
+    for (const [chainId, ids, includeWstEth, expected] of [
         [1, [], true, 0],
         [1, [], false, 1],
         [1, [vault], true, 1],
         [999, [], false, 1],
     ]) {
-        const protocols = [{ protocol: "pro_usd_neutr", ids }];
-        if (includeUsdc) protocols.push({ protocol: "tokens", ids: [usdc] });
+        const protocols = [{ protocol: "pro_eth", ids }];
+        if (includeWstEth) protocols.push({ protocol: "tokens", ids: [tokenAllowlist["1"].wsteth] });
         const chains = [{ chainId, protocols }];
         if (chainId !== 1) chains.push({ chainId: 1, protocols: [] });
         await f.write(metadataPath, JSON.stringify({ chains }));
