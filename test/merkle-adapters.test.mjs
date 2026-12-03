@@ -356,6 +356,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
         [
             ...targetProtocols,
             "three_f",
+            "three_f_base",
             "merkl",
             "iris",
             ...Object.values(namedProducts).flat(),
@@ -365,7 +366,7 @@ test("bundled allowlist accepts every collected protocol and product", async (t)
         Object.keys(allowlist)
             .filter((protocol) => allowlist[protocol].requiresIds)
             .sort(),
-        targetProtocols,
+        [...targetProtocols].sort(),
     );
     for (const [protocol, rule] of Object.entries(allowlist)) {
         assert.match(protocol, /^[a-z0-9]+(?:_[a-z0-9]+)*$/);
@@ -1001,6 +1002,37 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
         );
         const result = await f.run();
         assert.equal(result.code, code, result.output);
+    }
+});
+
+test("Base 3F opts in without a manager identifier in the Ethereum adapter scope", async (t) => {
+    const f = await fixture(t);
+    for (const [name, chainId, ids, wallet, code] of [
+        ["opt-in with Ethereum USDC", 1, [], [usdc], 0],
+        ["explicit manager", 1, [vault], [usdc], 1],
+        ["missing USDC", 1, [], [], 1],
+        ["Base chain scope", 8453, [], [], 1],
+        ["Sepolia chain scope", 11155111, [], [], 1],
+    ]) {
+        const entry = { protocol: "three_f_base", ids };
+        const chains =
+            chainId === 1
+                ? [
+                      {
+                          chainId,
+                          protocols: [
+                              entry,
+                              ...(wallet.length ? [{ protocol: "tokens", ids: wallet }] : []),
+                          ],
+                      },
+                  ]
+                : [
+                      { chainId: 1, protocols: [] },
+                      { chainId, protocols: [entry] },
+                  ];
+        await f.write(metadataPath, JSON.stringify({ chains }));
+        const result = await f.run();
+        assert.equal(result.code, code, `${name}: ${result.output}`);
     }
 });
 
