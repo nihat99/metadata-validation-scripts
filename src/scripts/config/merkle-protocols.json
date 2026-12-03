@@ -260,17 +260,12 @@
         "token": "0xdd629e5241cbc5919847783e6c96b2de4754e438",
         "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
     },
-    "mellow": {
-        "requiresIds": true,
-        "idType": "name",
-        "allowedIds": ["pro_eth"],
+    "pro_eth": {
+        "requiresIds": false,
+        "idType": "none",
         "chainIds": [1],
-        "products": {
-            "pro_eth": {
-                "token": "0x14d032b818a24f7d64deb9287159bc063f07ec7d",
-                "requires": ["0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
-            }
-        }
+        "token": "0x14d032b818a24f7d64deb9287159bc063f07ec7d",
+        "requires": ["0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
     },
     "prime": {
         "requiresIds": false,
