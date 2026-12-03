@@ -146,6 +146,20 @@
         "token": "0xa6233014b9b7aaa74f38fa1977ffc7a89642dc72",
         "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
     },
+    "earn_eth": {
+        "requiresIds": false,
+        "idType": "none",
+        "chainIds": [1],
+        "token": "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4",
+        "requires": ["0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
+    },
+    "earn_usd": {
+        "requiresIds": false,
+        "idType": "none",
+        "chainIds": [1],
+        "token": "0x4ce1ac8f43e0e5bd7a346a98af777bf8fbea1981",
+        "requires": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+    },
     "hinc": {
         "requiresIds": false,
         "idType": "none",

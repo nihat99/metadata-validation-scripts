@@ -76,7 +76,7 @@ const namedProducts = {
     openeden: ["hybond", "tbill"],
     noon: ["susn", "usn"],
     securitize: ["hinc"],
-    mellow: ["pro_eth"],
+    mellow: ["pro_eth", "earn_eth", "earn_usd"],
 };
 
 const execute = (args, options) =>
@@ -1006,23 +1006,28 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
     }
 });
 
-test("ProETH metadata requires an empty product scope on Ethereum and wstETH", async (t) => {
+test("Mellow products require a flat Ethereum scope and their settlement asset", async (t) => {
     const f = await fixture(t);
-    for (const [chainId, entry, includeWstEth, expected] of [
-        [1, { protocol: "pro_eth", ids: [] }, true, 0],
-        [1, { protocol: "pro_eth", ids: [] }, false, 1],
-        [1, { protocol: "pro_eth", ids: [vault] }, true, 1],
-        [1, { protocol: "mellow", ids: ["pro_eth"] }, true, 1],
-        [11155111, { protocol: "pro_eth", ids: [] }, false, 1],
+    for (const [protocol, settlement] of [
+        ["pro_eth", tokenAllowlist["1"].wsteth],
+        ["earn_eth", tokenAllowlist["1"].wsteth],
+        ["earn_usd", usdc],
     ]) {
-        const protocols = [entry];
-        if (includeWstEth)
-            protocols.push({ protocol: "tokens", ids: [tokenAllowlist["1"].wsteth] });
-        const chains = [{ chainId, protocols }];
-        if (chainId !== 1) chains.push({ chainId: 1, protocols: [] });
-        await f.write(metadataPath, JSON.stringify({ chains }));
-        const result = await f.run();
-        assert.equal(result.code, expected, result.output);
+        for (const [chainId, entry, includeSettlement, expected] of [
+            [1, { protocol, ids: [] }, true, 0],
+            [1, { protocol, ids: [] }, false, 1],
+            [1, { protocol, ids: [vault] }, true, 1],
+            [1, { protocol: "mellow", ids: [protocol] }, true, 1],
+            [11155111, { protocol, ids: [] }, false, 1],
+        ]) {
+            const protocols = [entry];
+            if (includeSettlement) protocols.push({ protocol: "tokens", ids: [settlement] });
+            const chains = [{ chainId, protocols }];
+            if (chainId !== 1) chains.push({ chainId: 1, protocols: [] });
+            await f.write(metadataPath, JSON.stringify({ chains }));
+            const result = await f.run();
+            assert.equal(result.code, expected, `${protocol}: ${result.output}`);
+        }
     }
 });
 
