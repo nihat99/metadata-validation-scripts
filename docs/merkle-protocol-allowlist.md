@@ -167,9 +167,9 @@ Declare `{"protocol":"merkl","ids":[]}` to select reward accounting. Omission sk
 
 Generic ERC-4626 wallet discovery, Morpho Midnight, Morpho Vault V1 and Derive V3 are absent from the selected runtime. Named protocol readers retain their shared ERC-4626 accounting helpers; those helpers do not admit standalone vaults. HINC is the only admitted Securitize product. Declare `{"protocol":"hinc","ids":[]}` alongside USDC in `tokens.ids` on mainnet. Activation also requires the matching HINC NAV runtime and collector from [NAV PR #71](https://github.com/symbioticfi/merkle-adapter-nav/pull/71). The 14 deferred RWA tokens in the pinned NAV documentation are also outside the active reader and have no metadata entries here.
 
-Declare `{"protocol":"pro_eth","ids":[]}` alongside wstETH in `tokens.ids`
+Declare `{"protocol":"mellow","ids":["pro_eth"]}` alongside wstETH in `tokens.ids`
 for the Ethereum Mellow ProETH share and redemption ledgers. Activate the
-entry after the [ProETH NAV collector](https://github.com/symbioticfi/merkle-adapter-nav/pull/112)
+entry after the [Mellow NAV collector](https://github.com/symbioticfi/merkle-adapter-nav/pull/112)
 has been deployed and configured for the selected adapter.
 
 ## Corrections from the previous inventory

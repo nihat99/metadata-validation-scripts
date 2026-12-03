@@ -47,6 +47,7 @@ const targetProtocols = [
     "ember",
     "euler",
     "lagoon",
+    "mellow",
     "morpho_blue",
     "morpho_vaultv2",
     "tokens",
@@ -76,7 +77,6 @@ const namedProducts = {
     openeden: ["hybond", "tbill"],
     noon: ["susn", "usn"],
     securitize: ["hinc"],
-    mellow: ["pro_eth"],
 };
 
 const execute = (args, options) =>
@@ -1005,16 +1005,18 @@ test("Iris metadata accepts account-wide discovery on Ethereum only", async (t) 
     }
 });
 
-test("ProETH metadata requires Ethereum, an empty selection and wstETH", async (t) => {
+test("Mellow ProETH metadata requires the product ID on Ethereum and wstETH", async (t) => {
     const f = await fixture(t);
     for (const [chainId, ids, includeWstEth, expected] of [
-        [1, [], true, 0],
-        [1, [], false, 1],
-        [1, [vault], true, 1],
-        [999, [], false, 1],
+        [1, ["pro_eth"], true, 0],
+        [1, ["pro_eth"], false, 1],
+        [1, [], true, 1],
+        [1, ["unknown"], true, 1],
+        [11155111, ["pro_eth"], false, 1],
     ]) {
-        const protocols = [{ protocol: "pro_eth", ids }];
-        if (includeWstEth) protocols.push({ protocol: "tokens", ids: [tokenAllowlist["1"].wsteth] });
+        const protocols = [{ protocol: "mellow", ids }];
+        if (includeWstEth)
+            protocols.push({ protocol: "tokens", ids: [tokenAllowlist["1"].wsteth] });
         const chains = [{ chainId, protocols }];
         if (chainId !== 1) chains.push({ chainId: 1, protocols: [] });
         await f.write(metadataPath, JSON.stringify({ chains }));

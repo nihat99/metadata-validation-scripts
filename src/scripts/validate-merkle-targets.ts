@@ -7,8 +7,11 @@ type TargetEntry = { protocol: string; ids: string[] };
 // idIndex -1 reports the protocol entry itself.
 type TargetError = { index: number; idIndex: number; message: string };
 
-const rules: Record<string, { requiresIds: boolean; token?: string; requires?: string[] }> =
-    protocols;
+type ProductRule = { token?: string; requires?: string[] };
+const rules: Record<
+    string,
+    ProductRule & { requiresIds: boolean; products?: Record<string, ProductRule> }
+> = protocols;
 const conversions: Record<string, string> = protocols.tokens.conversions;
 
 const eulerFactory = "0x29a56a1b8214D9Cf7c5561811750D5cBDb45CC8e" as Address;
@@ -67,7 +70,10 @@ export async function validateMerkleTargets(entries: TargetEntry[]): Promise<Tar
         entries.flatMap(({ protocol, ids }) =>
             protocol === "tokens" || vaultProtocols.includes(protocol)
                 ? ids.map((id) => id.toLowerCase())
-                : (rules[protocol]?.token ?? []),
+                : [
+                      ...(rules[protocol]?.token ? [rules[protocol].token] : []),
+                      ...ids.flatMap((id) => rules[protocol]?.products?.[id]?.token ?? []),
+                  ],
         ),
     );
     const unlisted = (tokens: string[]) =>
@@ -94,13 +100,15 @@ export async function validateMerkleTargets(entries: TargetEntry[]): Promise<Tar
     // Product payouts and token conversions are fixed by configuration.
     const fixed = entries.flatMap(({ protocol, ids }, index) => [
         { index, idIndex: -1, message: unlisted(rules[protocol]?.requires ?? []) },
-        ...(protocol === "tokens"
-            ? ids.map((id, idIndex) => ({
-                  index,
-                  idIndex,
-                  message: unlisted([conversions[id.toLowerCase()] ?? zeroAddress]),
-              }))
-            : []),
+        ...ids.map((id, idIndex) => ({
+            index,
+            idIndex,
+            message: unlisted(
+                protocol === "tokens"
+                    ? [conversions[id.toLowerCase()] ?? zeroAddress]
+                    : (rules[protocol]?.products?.[id]?.requires ?? []),
+            ),
+        })),
     ]);
 
     const eulerVaults = selected.some(({ protocol }) => protocol === "euler")
